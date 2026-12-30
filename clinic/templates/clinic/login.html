@@ -3,36 +3,166 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Uzazi Clinic - Ingia</title>
+    <title>Ingia · Uzazi Care Center</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .login-bg {
+            background:
+                radial-gradient(circle at 15% 20%, rgba(16, 185, 129, 0.28), transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(14, 116, 144, 0.35), transparent 50%),
+                linear-gradient(135deg, #052e22 0%, #0d5c35 52%, #0f4c5c 100%);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(14px);
+        }
+    </style>
 </head>
-<body class="bg-gray-100 flex items-center justify-center h-screen">
-    <div class="bg-white p-8 rounded-2xl shadow-lg w-96 border-t-4 border-[#0d5c35]">
-        <div class="text-center mb-8">
-            <h2 class="text-2xl font-black text-[#0d5c35] tracking-widest">UZAZI CLINIC</h2>
-            <p class="text-gray-500 text-sm mt-1">Ingia kwenye mfumo</p>
-        </div>
-        
-        {% if messages %}
-        <div class="bg-red-100 text-red-700 p-3 rounded-lg mb-4 text-sm text-center font-medium">
-            {% for message in messages %} {{ message }} {% endfor %}
-        </div>
-        {% endif %}
+<body class="login-bg min-h-screen relative overflow-hidden flex items-center justify-center p-4 font-sans">
 
-        <form method="POST">
-            {% csrf_token %}
-            <div class="mb-4">
-                <label class="block text-gray-700 text-xs font-bold mb-2 uppercase">Jina (Username)</label>
-                <input type="text" name="username" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0d5c35] transition" required>
+    <!-- Background Watermark ya Logo + Viashiria vya Dawa na Vipimo -->
+    <div class="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.09]">
+        <svg viewBox="0 0 240 240" class="w-[540px] h-[540px]" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="120" cy="120" r="110" fill="none" stroke="#ffffff" stroke-width="5" />
+            <circle cx="120" cy="120" r="82" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="8 6" />
+            <path d="M 118,176 C 84,168 66,142 74,112 C 79,92 92,76 106,72 C 115,69 121,76 116,86 C 111,94 103,96 102,105 L 120,162 Z" fill="#ffffff" />
+            <path d="M 122,176 C 156,168 174,142 166,112 C 161,92 148,76 134,72 C 125,69 119,76 124,86 C 129,94 137,96 138,105 L 120,162 Z" fill="#ffffff" />
+            <circle cx="120" cy="137" r="14" fill="#bef264" />
+        </svg>
+    </div>
+
+    <!-- Floating Clinical Icons (Dawa, Vipimo, Afya) -->
+    <div class="pointer-events-none hidden lg:flex flex-col gap-6 absolute left-10 top-1/4 text-emerald-200/35">
+        <div class="flex items-center gap-3 bg-white/5 border border-white/10 px-4 py-3 rounded-2xl">
+            <i class="fa-solid fa-pills text-2xl"></i>
+            <span class="text-xs font-semibold tracking-wide">Pharmacy &amp; PV Stock</span>
+        </div>
+        <div class="flex items-center gap-3 bg-white/5 border border-white/10 px-4 py-3 rounded-2xl">
+            <i class="fa-solid fa-microscope text-2xl"></i>
+            <span class="text-xs font-semibold tracking-wide">Diagnostic &amp; Ultrasound</span>
+        </div>
+        <div class="flex items-center gap-3 bg-white/5 border border-white/10 px-4 py-3 rounded-2xl">
+            <i class="fa-solid fa-heart-pulse text-2xl"></i>
+            <span class="text-xs font-semibold tracking-wide">Maternal &amp; Fertility Care</span>
+        </div>
+    </div>
+
+    <!-- Kadi Kuu ya Login -->
+    <div class="relative z-10 w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 rounded-3xl overflow-hidden shadow-2xl border border-white/20">
+        <!-- Upande wa Kushoto: Branding & Logo -->
+        <div class="bg-gradient-to-br from-[#0a4629] to-[#0f4c5c] text-white p-8 flex flex-col justify-between">
+            <div class="flex items-center gap-4">
+                <div class="w-16 h-16 rounded-full bg-white p-1 shrink-0 shadow-md flex items-center justify-center">
+                    <svg viewBox="0 0 240 240" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="lgMale" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#0f766e" />
+                                <stop offset="100%" stop-color="#0f4c5c" />
+                            </linearGradient>
+                            <linearGradient id="lgFemale" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#db2777" />
+                                <stop offset="100%" stop-color="#7e22ce" />
+                            </linearGradient>
+                            <radialGradient id="lgCore" cx="35%" cy="35%" r="65%">
+                                <stop offset="0%" stop-color="#bef264" />
+                                <stop offset="100%" stop-color="#15803d" />
+                            </radialGradient>
+                        </defs>
+                        <circle cx="120" cy="120" r="110" fill="none" stroke="#0f4c5c" stroke-width="5" />
+                        <circle cx="120" cy="120" r="82" fill="none" stroke="#0f4c5c" stroke-width="2.5" stroke-dasharray="6 4" />
+                        <path d="M 118,176 C 84,168 66,142 74,112 C 79,92 92,76 106,72 C 115,69 121,76 116,86 C 111,94 103,96 102,105 L 120,162 Z" fill="url(#lgMale)" />
+                        <path d="M 122,176 C 156,168 174,142 166,112 C 161,92 148,76 134,72 C 125,69 119,76 124,86 C 129,94 137,96 138,105 L 120,162 Z" fill="url(#lgFemale)" />
+                        <circle cx="120" cy="137" r="13" fill="url(#lgCore)" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="text-[10px] uppercase tracking-widest text-emerald-200 font-bold">Afya ya Kizazi</div>
+                    <h2 class="text-xl font-extrabold leading-tight">UZAZI CARE CENTER</h2>
+                </div>
             </div>
+
+            <div class="my-8 space-y-3">
+                <h3 class="text-2xl font-bold leading-snug">Huduma Bora za Kliniki, Vipimo &amp; Famasi.</h3>
+                <p class="text-xs text-emerald-100/90 leading-relaxed">
+                    Mfumo jumuishi wa mapokezi, miadi, ripoti za daktari, stoo ya dawa, na uchambuzi wa mauzo &amp; PV.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center text-[11px]">
+                <div class="bg-white/10 rounded-xl p-2.5">
+                    <i class="fa-solid fa-stethoscope block text-emerald-200 mb-1"></i>
+                    <span>Vipimo</span>
+                </div>
+                <div class="bg-white/10 rounded-xl p-2.5">
+                    <i class="fa-solid fa-capsules block text-emerald-200 mb-1"></i>
+                    <span>Dawa</span>
+                </div>
+                <div class="bg-white/10 rounded-xl p-2.5">
+                    <i class="fa-solid fa-chart-pie block text-emerald-200 mb-1"></i>
+                    <span>PV &amp; Ripoti</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upande wa Kulia: Form ya Kuingia -->
+        <div class="glass-card p-8 flex flex-col justify-center">
             <div class="mb-6">
-                <label class="block text-gray-700 text-xs font-bold mb-2 uppercase">Nenosiri (Password)</label>
-                <input type="password" name="password" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0d5c35] transition" required>
+                <span class="text-xs font-bold uppercase tracking-wider text-[#0d5c35]">Karibu Tena</span>
+                <h1 class="text-2xl font-extrabold text-slate-900 mt-1">Ingia Kwenye Mfumo</h1>
+                <p class="text-xs text-slate-500 mt-1">Tumia akaunti yako ya Mapokezi, Daktari, au Msimamizi.</p>
             </div>
-            <button type="submit" class="w-full bg-[#0d5c35] text-white font-bold py-3 px-4 rounded-lg hover:bg-green-800 transition duration-300 shadow-md">
-                INGIA NDANI
-            </button>
-        </form>
+
+            {% if messages %}
+                {% for message in messages %}
+                <div class="mb-4 p-3 rounded-xl bg-red-50 text-red-700 border border-red-200 text-xs font-semibold">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST" action="{% url 'login' %}" class="space-y-4">
+                {% csrf_token %}
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Jina la Mtumiaji (Username)</label>
+                    <div class="relative">
+                        <i class="fa-regular fa-user absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+                        <input
+                            type="text"
+                            name="username"
+                            required
+                            placeholder="Mf. reception.uzazicare"
+                            class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0d5c35] focus:bg-white"
+                        >
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nenosiri (Password)</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-lock absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+                        <input
+                            type="password"
+                            name="password"
+                            required
+                            placeholder="••••••••"
+                            class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0d5c35] focus:bg-white"
+                        >
+                    </div>
+                </div>
+
+                <button
+                    type="submit"
+                    class="w-full bg-[#0d5c35] text-white font-bold py-3 rounded-xl hover:bg-green-800 transition shadow-md flex items-center justify-center gap-2 text-sm"
+                >
+                    <i class="fa-solid fa-right-to-bracket"></i> Ingia Sasa
+                </button>
+            </form>
+
+            <div class="mt-6 pt-4 border-t border-slate-100 text-[11px] text-slate-400 text-center">
+                Diagnostic Center · Dar es Salaam &amp; Mwanza
+            </div>
+        </div>
     </div>
 </body>
 </html>

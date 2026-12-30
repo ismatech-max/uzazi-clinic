@@ -1,79 +1,303 @@
 {% extends 'clinic/base.html' %}
+{% load static %}
 {% block content %}
-<div class="print:hidden flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
-    <h2 class="text-2xl font-bold text-[#0d5c35]"><i class="fa-solid fa-user-doctor"></i> Meza ya Daktari</h2>
-    
-    <!-- SEARCH BAR KWA DAKTARI -->
-    <form method="GET" class="flex gap-2 w-full md:w-auto">
-        <input type="text" name="q" placeholder="Tafuta jina au simu..." class="w-full md:w-64 p-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#0d5c35]">
-        <button type="submit" class="bg-[#0d5c35] text-white px-4 py-2 rounded-lg hover:bg-green-800 transition"><i class="fa-solid fa-search"></i></button>
-    </form>
-</div>
 
-<div class="grid grid-cols-1 gap-6">
+<style>
+    .report-sheet {
+        background: #ffffff;
+        border: 2px solid #0f4c5c;
+        border-radius: 14px;
+        overflow: hidden;
+    }
+    .report-header {
+        background: linear-gradient(135deg, #0d5c35 0%, #0f4c5c 100%);
+        color: #ffffff;
+    }
+    .section-bar {
+        background: #0f4c5c;
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 6px 12px;
+        border-radius: 6px 6px 0 0;
+    }
+    .form-line {
+        width: 100%;
+        border: 1px solid #cbd5e1;
+        border-top: none;
+        border-radius: 0 0 8px 8px;
+        padding: 10px 12px;
+        font-size: 13px;
+        color: #0f172a;
+        background: #f8fafc;
+    }
+    .form-line:focus {
+        outline: none;
+        background: #ffffff;
+        border-color: #0d5c35;
+        box-shadow: 0 0 0 2px rgba(13, 92, 53, 0.15);
+    }
+
+    @media print {
+        body * {
+            visibility: hidden;
+        }
+        .printable-report, .printable-report * {
+            visibility: visible;
+        }
+        .printable-report {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+        }
+        .no-print {
+            display: none !important;
+        }
+        .report-sheet {
+            border: 1.5px solid #0f4c5c;
+            border-radius: 0;
+        }
+        .form-line {
+            background: #ffffff !important;
+            border-color: #64748b !important;
+        }
+    }
+</style>
+
+<div class="max-w-6xl mx-auto space-y-6">
+    <!-- Top Bar (haiprintiki) -->
+    <div class="no-print flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
+        <div>
+            <h2 class="text-2xl font-bold text-[#0d5c35] flex items-center gap-2">
+                <i class="fa-solid fa-user-doctor"></i> Meza ya Daktari
+            </h2>
+            <p class="text-xs text-gray-500 mt-0.5">
+                UZAZI CARE CENTER · AFYA YA KIZAZI · UZAZI CARE DIAGNOSTIC CENTER
+            </p>
+        </div>
+
+        <form method="GET" action="{% url 'doctor_dashboard' %}" class="flex items-center gap-2">
+            <input
+                type="text"
+                name="q"
+                value="{{ request.GET.q|default:'' }}"
+                placeholder="Tafuta jina au simu..."
+                class="px-4 py-2 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0d5c35]"
+            >
+            <button type="submit" class="bg-[#0d5c35] text-white px-4 py-2 rounded-xl text-sm font-bold hover:bg-green-800 transition">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </button>
+        </form>
+    </div>
+
     {% for visit in queue %}
-    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 border-l-4 border-l-orange-500 mb-6" id="print-section-{{ visit.id }}">
-        
-        <!-- Kichwa cha Fomu -->
-        <div class="flex justify-between items-center mb-4 border-b pb-4">
-            <div>
-                <h3 class="text-xl font-bold text-gray-800">{{ visit.patient.name }}</h3>
-                <p class="text-sm text-gray-500">ID: {{ visit.patient.patient_id_code }} | Simu: {{ visit.patient.phone }}</p>
+    <div class="printable-report report-sheet shadow-sm">
+        <!-- Header ya Fomu (Logo ya SVG + Branding ya Uzazi Care Center) -->
+        <div class="report-header p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div class="flex items-center gap-4">
+                <div class="w-24 h-24 rounded-full bg-white p-1 shrink-0 border-2 border-emerald-200 flex items-center justify-center shadow-sm">
+                    <svg viewBox="0 0 240 240" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Afya ya Kizazi Diagnostic Center Logo">
+                        <defs>
+                            <path id="topArc" d="M 32,120 A 88,88 0 1,1 208,120" />
+                            <path id="bottomArc" d="M 208,120 A 88,88 0 1,1 32,120" />
+                            <linearGradient id="maleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#0f766e" />
+                                <stop offset="100%" stop-color="#0f4c5c" />
+                            </linearGradient>
+                            <linearGradient id="femaleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#db2777" />
+                                <stop offset="100%" stop-color="#7e22ce" />
+                            </linearGradient>
+                            <radialGradient id="coreGrad" cx="35%" cy="35%" r="65%">
+                                <stop offset="0%" stop-color="#bef264" />
+                                <stop offset="100%" stop-color="#15803d" />
+                            </radialGradient>
+                        </defs>
+
+                        <!-- Pete za nje -->
+                        <circle cx="120" cy="120" r="112" fill="none" stroke="#0f4c5c" stroke-width="3.5" />
+                        <circle cx="120" cy="120" r="82" fill="none" stroke="#0f4c5c" stroke-width="2" />
+
+                        <!-- Maandishi ya duara -->
+                        <text fill="#0f4c5c" font-size="18.5" font-weight="800" letter-spacing="2.2">
+                            <textPath href="#topArc" startOffset="50%" text-anchor="middle">AFYA YA KIZAZI</textPath>
+                        </text>
+                        <text fill="#0f4c5c" font-size="16" font-weight="800" letter-spacing="1.6">
+                            <textPath href="#bottomArc" startOffset="50%" text-anchor="middle">DIAGNOSTIC CENTER</textPath>
+                        </text>
+
+                        <!-- Nyota pembeni -->
+                        <polygon points="24,120 27,127 34,127 28.5,131.5 30.5,138.5 24,134 17.5,138.5 19.5,131.5 14,127 21,127" fill="#0f4c5c" />
+                        <polygon points="216,120 219,127 226,127 220.5,131.5 222.5,138.5 216,134 209.5,138.5 211.5,131.5 206,127 213,127" fill="#0f4c5c" />
+
+                        <!-- Silhouette ya kati (kijani/teal & pink/purple) -->
+                        <path d="M 118,176 C 84,168 66,142 74,112 C 79,92 92,76 106,72 C 115,69 121,76 116,86 C 111,94 103,96 102,105 C 107,107 111,111 112,116 L 106,120 L 111,125 C 108,136 109,150 120,162 Z" fill="url(#maleGrad)" />
+                        <path d="M 122,176 C 156,168 174,142 166,112 C 161,92 148,76 134,72 C 125,69 119,76 124,86 C 129,94 137,96 138,105 C 133,107 129,111 128,116 L 134,120 L 129,125 C 132,136 131,150 120,162 Z" fill="url(#femaleGrad)" />
+                        <circle cx="120" cy="137" r="13" fill="url(#coreGrad)" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="text-[11px] uppercase tracking-widest text-emerald-200 font-bold">
+                        Afya ya Kizazi · Uzazi Care Diagnostic Center
+                    </div>
+                    <h3 class="text-2xl font-extrabold tracking-wide leading-tight">
+                        UZAZI CARE CENTER
+                    </h3>
+                    <p class="text-xs text-emerald-100 mt-0.5">
+                        Medical Report Form — Fomu ya Kliniki na Vipimo
+                    </p>
+                </div>
             </div>
-            <div class="text-right">
-                <span class="text-sm font-bold text-gray-500">{{ visit.visit_number }}</span>
-                <p class="text-xs text-gray-400">Tarehe: {% now "d M Y, h:i A" %}</p>
+
+            <div class="text-xs md:text-right space-y-1 bg-white/10 rounded-xl px-4 py-3">
+                <div class="font-bold text-sm">VISIT: {{ visit.visit_number }}</div>
+                <div>Tarehe: {{ visit.created_at|date:"d M Y, H:i" }}</div>
+                <!-- Weka mawasiliano yako kamili hapa -->
+                <div>Simu: +255 750 825 834 / 0697 351 104</div>
+                <div>Dar es Salaam &amp; Mwanza, Tanzania</div>
             </div>
         </div>
-        
-        <!-- Fomu Kamili ya Daktari -->
-        <form method="POST" action="{% url 'save_consultation' visit.id %}" id="form-{{ visit.id }}">
+
+        <form method="POST" action="{% url 'save_consultation' visit.id %}" class="p-5 space-y-5">
             {% csrf_token %}
-            <div class="mb-4">
-                <label class="block text-sm font-bold text-gray-700 mb-2">Maelezo ya Ugonjwa (Clinical Findings):</label>
-                <textarea name="findings" rows="3" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:border-[#0d5c35]" required placeholder="Andika maelezo ya ugonjwa hapa..."></textarea>
+
+            <!-- 1. PATIENT INFORMATION -->
+            <div>
+                <div class="section-bar">1. Patient Information (Taarifa za Mgonjwa)</div>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-3 p-4 bg-slate-50 border border-t-0 border-slate-200 rounded-b-lg text-sm">
+                    <div>
+                        <span class="text-[11px] text-slate-500 block font-bold">Jina Kamili</span>
+                        <span class="font-bold text-slate-900">{{ visit.patient.name }}</span>
+                    </div>
+                    <div>
+                        <span class="text-[11px] text-slate-500 block font-bold">ID ya Mgonjwa</span>
+                        <span class="font-bold text-[#0d5c35]">{{ visit.patient.patient_id_code }}</span>
+                    </div>
+                    <div>
+                        <span class="text-[11px] text-slate-500 block font-bold">Namba ya Simu</span>
+                        <span class="font-semibold text-slate-800">{{ visit.patient.phone }}</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="text-[11px] text-slate-500 block font-bold">Umri / Jinsia</label>
+                            <input type="text" name="age_sex" placeholder="Mf. 28F" class="w-full px-2 py-1 text-xs bg-white border border-slate-300 rounded">
+                        </div>
+                        <div>
+                            <label class="text-[11px] text-slate-500 block font-bold">BP / Uzito</label>
+                            <input type="text" name="vitals" placeholder="120/80" class="w-full px-2 py-1 text-xs bg-white border border-slate-300 rounded">
+                        </div>
+                    </div>
+                </div>
             </div>
-            
-            <div class="mb-6">
-                <label class="block text-sm font-bold text-gray-700 mb-2">Dawa Anazopewa (Prescriptions):</label>
-                <textarea name="meds" rows="3" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:border-[#0d5c35]" required placeholder="Orodhesha dawa hapa..."></textarea>
+
+            <!-- 2. CLINICAL HISTORY -->
+            <div>
+                <div class="section-bar">2. Clinical History (Historia ya Ugonjwa)</div>
+                <textarea
+                    name="clinical_history"
+                    rows="2"
+                    placeholder="Andika historia fupi ya mgonjwa..."
+                    class="form-line"
+                ></textarea>
             </div>
-            
-            <div class="flex flex-wrap gap-4 print:hidden border-t pt-4">
-                <button type="button" onclick="window.print()" class="bg-gray-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-gray-700 transition flex items-center gap-2">
-                    <i class="fa-solid fa-print"></i> Print Fomu
+
+            <!-- 3. DIAGNOSTIC FINDINGS -->
+            <div>
+                <div class="section-bar">3. Diagnostic Findings (Maelezo ya Ugonjwa &amp; Vipimo)</div>
+                <textarea
+                    name="findings"
+                    rows="3"
+                    placeholder="Andika matokeo ya uchunguzi na vipimo vya maabara/ultrasound..."
+                    class="form-line"
+                    required
+                ></textarea>
+            </div>
+
+            <!-- 4. IMPRESSION ON OVERALL CHECK UP -->
+            <div>
+                <div class="section-bar">4. Impression on Overall Check-Up (Hitimisho la Uchunguzi)</div>
+                <textarea
+                    name="impression"
+                    rows="2"
+                    placeholder="Andika hitimisho la jumla la daktari..."
+                    class="form-line"
+                ></textarea>
+            </div>
+
+            <!-- 5. PRESCRIPTION -->
+            <div>
+                <div class="section-bar">5. Prescription (Dawa Anazopewa)</div>
+                <textarea
+                    name="meds"
+                    rows="3"
+                    placeholder="Orodhesha dawa, kipimo, na muda wa kutumia..."
+                    class="form-line"
+                    required
+                ></textarea>
+            </div>
+
+            <!-- 6. EXPERT SUGGESTION & SIGNATURE -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="md:col-span-2">
+                    <div class="section-bar">6. Expert Suggestion (Ushauri wa Kitaalamu)</div>
+                    <textarea
+                        name="expert_suggestion"
+                        rows="2"
+                        placeholder="Ushauri wa lishe, mapumziko, au kurudi kliniki..."
+                        class="form-line"
+                    ></textarea>
+                </div>
+                <div>
+                    <div class="section-bar">Consultant's Signature</div>
+                    <div class="h-[74px] border border-t-0 border-slate-300 rounded-b-lg bg-white p-2 flex flex-col justify-between">
+                        <input
+                            type="text"
+                            name="doctor_name"
+                            placeholder="Jina / Sahihi ya Daktari"
+                            class="w-full text-xs border-b border-dashed border-slate-300 pb-1 focus:outline-none"
+                        >
+                        <span class="text-[10px] text-slate-400">Muhuri / Stamp: UZAZI CARE CENTER</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer ya Mawasiliano ndani ya Fomu -->
+            <div class="pt-3 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-[11px] text-slate-600">
+                <div>
+                    <strong>UZAZI CARE CENTER</strong> · Afya ya Kizazi · Uzazi Care Diagnostic Center
+                </div>
+                <div>
+                    Mawasiliano: Weka namba zako zote hapa (Simu / WhatsApp / Barua pepe)
+                </div>
+            </div>
+
+            <!-- Vifungo (haviprintiki) -->
+            <div class="no-print flex flex-wrap items-center justify-end gap-3 pt-2">
+                <button
+                    type="button"
+                    onclick="window.print()"
+                    class="bg-slate-800 text-white px-5 py-3 rounded-xl text-sm font-bold hover:bg-slate-900 transition flex items-center gap-2"
+                >
+                    <i class="fa-solid fa-print"></i> Printi Fomu
                 </button>
-                
-                <button type="submit" class="flex-1 bg-[#0d5c35] text-white font-bold py-3 px-6 rounded-lg hover:bg-green-800 transition flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-paper-plane"></i> Hifadhi & Peleka Famasi
+                <button
+                    type="submit"
+                    class="bg-[#0d5c35] text-white px-6 py-3 rounded-xl text-sm font-bold hover:bg-green-800 transition flex items-center gap-2"
+                >
+                    <i class="fa-solid fa-paper-plane"></i> Hifadhi &amp; Peleka Famasi
                 </button>
             </div>
         </form>
     </div>
     {% empty %}
-    <div class="bg-white p-10 text-center rounded-xl shadow-sm border border-gray-100 print:hidden">
-        <i class="fa-solid fa-stethoscope text-5xl text-gray-300 mb-4"></i>
-        <h3 class="text-xl font-bold text-gray-600">Hakuna Mgonjwa</h3>
-        <p class="text-gray-500 font-medium">Foleni ya daktari ipo wazi kwa sasa.</p>
+    <div class="bg-white rounded-2xl p-10 text-center text-gray-500 border border-gray-100">
+        Hakuna mgonjwa kwenye foleni ya daktari kwa sasa.
     </div>
     {% endfor %}
 </div>
-
-<!-- CSS kwa ajili ya Print kutoa Sidebar na Vifungo -->
-<style>
-    @media print {
-        body * { visibility: hidden; }
-        .print\:hidden { display: none !important; }
-        [id^="print-section-"] { 
-            visibility: visible; 
-            position: absolute; 
-            left: 0; 
-            top: 0; 
-            width: 100%; 
-            box-shadow: none; 
-            border: none;
-        }
-        [id^="print-section-"] * { visibility: visible; }
-    }
-</style>
 {% endblock %}

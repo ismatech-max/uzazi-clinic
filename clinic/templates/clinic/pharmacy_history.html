@@ -1,38 +1,66 @@
 {% extends 'clinic/base.html' %}
 {% block content %}
-<div class="flex flex-wrap gap-4 mb-6 print:hidden">
-    <a href="{% url 'pharmacy_dashboard' %}" class="bg-gray-200 hover:bg-gray-300 text-gray-800 px-4 py-2 rounded-lg font-bold transition border">Wanaosubiri Malipo</a>
-    <a href="{% url 'pharmacy_stock' %}" class="bg-gray-200 hover:bg-gray-300 text-gray-800 px-4 py-2 rounded-lg font-bold transition border">Stoo ya Dawa</a>
-    <a href="{% url 'pharmacy_history' %}" class="bg-blue-600 text-white px-4 py-2 rounded-lg font-bold shadow-md">Historia ya Mauzo</a>
-</div>
+<div class="max-w-6xl mx-auto space-y-6">
+    <div class="no-print flex flex-wrap gap-2">
+        <a href="{% url 'pharmacy_dashboard' %}" class="px-4 py-2 rounded-xl text-sm font-bold bg-gray-100 text-gray-700 hover:bg-gray-200">Wanaosubiri Malipo</a>
+        <a href="{% url 'pharmacy_stock' %}" class="px-4 py-2 rounded-xl text-sm font-bold bg-gray-100 text-gray-700 hover:bg-gray-200">Stoo ya Dawa</a>
+        <a href="{% url 'pharmacy_history' %}" class="px-4 py-2 rounded-xl text-sm font-bold bg-blue-600 text-white">Historia ya Mauzo</a>
+    </div>
 
-<div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-    <div class="p-4 border-b border-gray-100 bg-gray-50"><h3 class="font-bold text-gray-800"><i class="fa-solid fa-clock-rotate-left"></i> Historia ya Mauzo Kamili</h3></div>
-    <div class="overflow-x-auto">
-        <table class="w-full text-left">
-            <thead class="bg-white text-xs text-gray-500 uppercase tracking-wider border-b">
-                <tr>
-                    <th class="p-4 font-medium">Tarehe & Muda</th>
-                    <th class="p-4 font-medium">Mgonjwa</th>
-                    <th class="p-4 font-medium">Dawa (Prescription)</th>
-                    <th class="p-4 font-medium">Kiasi Alicholipa (TSh)</th>
-                    <th class="p-4 font-medium">PV Zilizopatikana</th>
-                </tr>
-            </thead>
-            <tbody class="text-sm divide-y divide-gray-100">
-                {% for sale in sales %}
-                <tr class="hover:bg-gray-50 transition">
-                    <td class="p-4 text-xs text-gray-500">{{ sale.created_at|date:"d M Y, h:i A" }}</td>
-                    <td class="p-4 font-bold text-gray-800">{{ sale.patient.name }}<br><span class="font-normal text-xs text-gray-500">{{ sale.patient.phone }}</span></td>
-                    <td class="p-4 italic text-gray-600">{{ sale.consultation.prescribed_medicines }}</td>
-                    <td class="p-4 font-bold text-green-700">{{ sale.amount_paid }}</td>
-                    <td class="p-4 font-bold text-orange-600">{{ sale.pv_earned }}</td>
-                </tr>
-                {% empty %}
-                <tr><td colspan="5" class="p-8 text-center text-gray-400">Hakuna mauzo yaliyofanyika bado.</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="p-5 border-b font-bold text-lg text-gray-900">Historia ya Mauzo &amp; Fomu za Wagonjwa</div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead class="bg-gray-50 text-[11px] uppercase text-gray-500">
+                    <tr>
+                        <th class="py-3 px-4">Tarehe &amp; Muda</th>
+                        <th class="py-3 px-4">Mgonjwa</th>
+                        <th class="py-3 px-4">Dawa / Fomu ya Daktari</th>
+                        <th class="py-3 px-4">Alicholipa (TSh)</th>
+                        <th class="py-3 px-4">PV</th>
+                        <th class="py-3 px-4">Hatua</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    {% for s in sales %}
+                    <tr>
+                        <td class="py-4 px-4 whitespace-nowrap text-xs text-gray-600">{{ s.created_at|date:"d M Y, H:i" }}</td>
+                        <td class="py-4 px-4">
+                            <div class="font-bold text-gray-900">{{ s.patient.name }}</div>
+                            <div class="text-xs text-gray-500">{{ s.patient.phone }}</div>
+                        </td>
+                        <td class="py-4 px-4 text-xs max-w-md">
+                            <div class="font-semibold text-[#0d5c35] mb-1">
+                                {% for item in s.items.all %}
+                                    {{ item.medicine.name }} (x{{ item.quantity }}){% if not forloop.last %}, {% endif %}
+                                {% empty %}
+                                    {{ s.consultation.prescribed_medicines }}
+                                {% endfor %}
+                            </div>
+                            <div class="text-gray-600 whitespace-pre-line">{{ s.consultation.clinical_findings|truncatechars:180 }}</div>
+                        </td>
+                        <td class="py-4 px-4 font-bold text-[#0d5c35] whitespace-nowrap">{{ s.amount_paid|floatformat:0 }}</td>
+                        <td class="py-4 px-4 font-bold text-orange-600 whitespace-nowrap">{{ s.pv_earned }}</td>
+                        <td class="py-4 px-4 whitespace-nowrap space-y-1.5">
+                            <button type="button" onclick="window.print()" class="block w-full text-center px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold hover:bg-slate-900">
+                                Printi Fomu
+                            </button>
+                            <a
+                                target="_blank"
+                                rel="noopener"
+                                href="https://wa.me/{{ s.patient.phone }}?text=Habari%20{{ s.patient.name|urlencode }}%2C%20hii%20ni%20muhtasari%20wa%20fomu%20na%20malipo%20yako%20ya%20dawa%20(TSh%20{{ s.amount_paid|floatformat:0 }}%2C%20PV%20{{ s.pv_earned }})%20kutoka%20UZAZI%20CARE%20CENTER."
+                                class="block w-full text-center px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700"
+                            >
+                                Share WhatsApp
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="py-8 text-center text-gray-500">Hakuna mauzo bado.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 {% endblock %}

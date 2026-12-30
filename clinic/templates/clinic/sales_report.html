@@ -1,0 +1,129 @@
+{% extends 'clinic/base.html' %}
+{% block content %}
+<div class="max-w-7xl mx-auto space-y-6">
+    <!-- Header ya Sales Dashboard pekee (bila tabs za Pharmacy) -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h2 class="text-2xl font-extrabold text-[#0d5c35] flex items-center gap-2">
+                <i class="fa-solid fa-chart-line"></i> Sales Dashboard &amp; PV Reports
+            </h2>
+            <p class="text-xs text-gray-500 mt-0.5">
+                UZAZI CARE CENTER · AFYA YA KIZAZI DIAGNOSTIC CENTER (Bookings + Dawa + PV)
+            </p>
+        </div>
+
+        <button type="button" onclick="window.print()" class="print:hidden bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-bold hover:bg-slate-800 transition flex items-center gap-2 self-start sm:self-auto">
+            <i class="fa-solid fa-print"></i> Printi Ripoti
+        </button>
+    </div>
+
+    <!-- Kichujio cha Siku / Wiki / Mwezi -->
+    <div class="print:hidden bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+        <form method="GET" action="{% url 'sales_report' %}" class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+            <div>
+                <label class="block text-xs font-bold text-gray-600 mb-1">Aina ya Ripoti</label>
+                <select name="period" class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm">
+                    <option value="day" {% if period == 'day' %}selected{% endif %}>Mauzo ya Siku</option>
+                    <option value="week" {% if period == 'week' %}selected{% endif %}>Mauzo ya Wiki (Siku 7)</option>
+                    <option value="month" {% if period == 'month' %}selected{% endif %}>Mauzo ya Mwezi</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-gray-600 mb-1">Chagua Siku</label>
+                <input type="date" name="date" value="{{ selected_date }}" class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-gray-600 mb-1">Chagua Mwezi</label>
+                <input type="month" name="month" value="{{ selected_month }}" class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm">
+            </div>
+
+            <button type="submit" class="bg-[#0d5c35] text-white font-bold py-2.5 px-4 rounded-xl hover:bg-green-800 transition text-sm">
+                Angalia Ripoti
+            </button>
+        </form>
+    </div>
+
+    <!-- Kadi za Muhtasari -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+        <div class="text-xs font-bold uppercase tracking-wider text-[#0d5c35] mb-3">{{ period_label }}</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="p-4 rounded-xl bg-blue-50 border border-blue-100">
+                <div class="text-xs font-bold text-blue-700">Booking Sales ({{ booking_count }} × 10,000)</div>
+                <div class="text-xl font-extrabold text-blue-950 mt-1">TSh {{ booking_total|floatformat:0 }}</div>
+            </div>
+            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-100">
+                <div class="text-xs font-bold text-emerald-700">Mauzo ya Dawa (Pharmacy)</div>
+                <div class="text-xl font-extrabold text-emerald-950 mt-1">TSh {{ pharmacy_total|floatformat:0 }}</div>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-900 text-white">
+                <div class="text-xs font-bold text-emerald-300">Jumla Kuu ya Mauzo</div>
+                <div class="text-xl font-extrabold mt-1">TSh {{ grand_total|floatformat:0 }}</div>
+            </div>
+            <div class="p-4 rounded-xl bg-amber-50 border border-amber-200">
+                <div class="text-xs font-bold text-amber-800">Jumla ya PV (Kipindi Hiki)</div>
+                <div class="text-xl font-extrabold text-amber-950 mt-1">{{ total_pv }} PV</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PV & Mauzo kwa Kila Dawa -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="p-5 border-b font-bold text-gray-900">Pointi (PV) na Mauzo ya Kila Dawa</div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead class="bg-gray-50 text-[11px] uppercase text-gray-500">
+                    <tr>
+                        <th class="py-3 px-4">Dawa</th>
+                        <th class="py-3 px-4">Idadi Iliyouzwa</th>
+                        <th class="py-3 px-4">Jumla ya Pesa (TSh)</th>
+                        <th class="py-3 px-4">Jumla ya PV</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    {% for row in medicine_breakdown %}
+                    <tr>
+                        <td class="py-3 px-4 font-bold text-gray-900">{{ row.name }}</td>
+                        <td class="py-3 px-4 font-semibold">{{ row.qty }}</td>
+                        <td class="py-3 px-4 font-semibold text-[#0d5c35]">{{ row.amount|floatformat:0 }}</td>
+                        <td class="py-3 px-4 font-bold text-amber-700">{{ row.pv }} PV</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="py-8 text-center text-gray-500">Hakuna dawa zilizouzwa katika kipindi hiki.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Orodha ya Bookings (TSh 10,000 kila moja) -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="p-5 border-b font-bold text-gray-900">Bookings Zilizojumuishwa (TSh 10,000 / Miadi)</div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead class="bg-gray-50 text-[11px] uppercase text-gray-500">
+                    <tr>
+                        <th class="py-3 px-4">Tarehe</th>
+                        <th class="py-3 px-4">Mgonjwa</th>
+                        <th class="py-3 px-4">Simu</th>
+                        <th class="py-3 px-4">Mauzo ya Booking</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    {% for app in appointments %}
+                    <tr>
+                        <td class="py-3 px-4">{{ app.appointment_date|date:"d M Y" }}</td>
+                        <td class="py-3 px-4 font-semibold">{{ app.patient.name }}</td>
+                        <td class="py-3 px-4 text-gray-600">{{ app.patient.phone }}</td>
+                        <td class="py-3 px-4 font-bold text-blue-700">10,000</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="py-8 text-center text-gray-500">Hakuna bookings katika kipindi hiki.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

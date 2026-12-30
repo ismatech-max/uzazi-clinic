@@ -5,13 +5,21 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
-SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "dev-only-change-this-key")
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "change-me-in-production-env")
 
 # 1. ZIMA DEBUG ILI MFUMO UWE SALAMA MTANDAONI (Usibadilishe, iache False)
 DEBUG = False
 
-# 2. WEKA JINA LAKO LA PYTHONANYWHERE HAPA (Badilisha neno 'jinalako' kuwa username yako halisi)
-ALLOWED_HOSTS = ["127.0.0.1", "localhost", "jinalako.pythonanywhere.com"]
+# 2. WEKA JINA LAKO LA PYTHONANYWHERE HAPA
+ALLOWED_HOSTS = [
+    "127.0.0.1",
+    "localhost",
+    "jinalako.pythonanywhere.com",
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    "https://jinalako.pythonanywhere.com",
+]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -64,17 +72,17 @@ TIME_ZONE = "Africa/Dar_es_Salaam"
 USE_I18N = True
 USE_TZ = True
 
-# 3. MIPANGILIO KAMILI YA PICHA NA RANGI (STATIC FILES) KWA AJILI YA CLOUD
-STATIC_URL = "static/"
-STATICFILES_DIRS = [BASE_DIR / "static"]      # Hapa ndipo ilipo logo yako (static/images/logo_uzazi.png)
-STATIC_ROOT = BASE_DIR / "staticfiles"        # Hili ni folda ambalo Cloud italitumia kukusanya mafile yote
+# 3. MIPANGILIO KAMILI YA STATIC FILES KWA AJILI YA CLOUD
+STATIC_URL = "/static/"
+STATICFILES_DIRS = [BASE_DIR / "static"]
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 LOGIN_URL = "login"
-LOGIN_REDIRECT_URL = "dashboard"
+LOGIN_REDIRECT_URL = "reception_dashboard"
 LOGOUT_REDIRECT_URL = "login"
 
-NEXTSMS_USER = os.getenv("NEXTSMS_USER", "")
+NEXTSMS_USER = os.getenv("NEXTSMS_USER") or os.getenv("NEXTSMS_USERNAME", "")
 NEXTSMS_PASSWORD = os.getenv("NEXTSMS_PASSWORD", "")
 NEXTSMS_SENDER_ID = os.getenv("NEXTSMS_SENDER_ID", "UZAZI CARE")

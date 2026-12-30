@@ -11,29 +11,71 @@
     
     <aside class="fixed inset-y-0 left-0 w-64 bg-[#0d5c35] text-white hidden md:block z-50 print:hidden">
         <div class="p-4 flex items-center gap-3 border-b border-green-700">
-            <img src="/static/images/logo_uzazi.png" alt="Uzazi Logo" class="w-10 h-10 rounded-full bg-white p-1">
-            <span class="font-bold text-md tracking-wider">UZAZI CARE</span>
+            <div class="w-11 h-11 rounded-full bg-white p-0.5 shrink-0 flex items-center justify-center shadow-sm">
+                <svg viewBox="0 0 240 240" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Afya ya Kizazi Logo">
+                    <defs>
+                        <linearGradient id="sbMale" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#0f766e" />
+                            <stop offset="100%" stop-color="#0f4c5c" />
+                        </linearGradient>
+                        <linearGradient id="sbFemale" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#db2777" />
+                            <stop offset="100%" stop-color="#7e22ce" />
+                        </linearGradient>
+                        <radialGradient id="sbCore" cx="35%" cy="35%" r="65%">
+                            <stop offset="0%" stop-color="#bef264" />
+                            <stop offset="100%" stop-color="#15803d" />
+                        </radialGradient>
+                    </defs>
+                    <circle cx="120" cy="120" r="110" fill="none" stroke="#0f4c5c" stroke-width="5" />
+                    <circle cx="120" cy="120" r="84" fill="none" stroke="#0f4c5c" stroke-width="2.5" stroke-dasharray="6 4" />
+                    <path d="M 118,176 C 84,168 66,142 74,112 C 79,92 92,76 106,72 C 115,69 121,76 116,86 C 111,94 103,96 102,105 C 107,107 111,111 112,116 L 106,120 L 111,125 C 108,136 109,150 120,162 Z" fill="url(#sbMale)" />
+                    <path d="M 122,176 C 156,168 174,142 166,112 C 161,92 148,76 134,72 C 125,69 119,76 124,86 C 129,94 137,96 138,105 C 133,107 129,111 128,116 L 134,120 L 129,125 C 132,136 131,150 120,162 Z" fill="url(#sbFemale)" />
+                    <circle cx="120" cy="137" r="13" fill="url(#sbCore)" />
+                </svg>
+            </div>
+            <div class="leading-tight">
+                <span class="font-bold text-sm tracking-wider block">UZAZI CARE</span>
+                <span class="text-[10px] text-emerald-200 block">Afya ya Kizazi</span>
+            </div>
         </div>
         <nav class="mt-6 flex flex-col gap-2 px-4">
             
             {% if request.user.is_superuser %}
                 <!-- MAPOKEZI NA FAMASI INAONEKANA KWA SUPERUSER TU -->
-                <a href="{% url 'reception_dashboard' %}" class="flex items-center gap-3 p-3 hover:bg-green-700 rounded-lg text-sm font-medium"><i class="fa-solid fa-table-columns w-5"></i> Reception Dashboard</a>
-                <a href="{% url 'patients_list' %}" class="flex items-center gap-3 p-3 hover:bg-green-700 rounded-lg text-sm"><i class="fa-solid fa-users w-5"></i> Patients (Sajili)</a>
-                <a href="{% url 'appointments_list' %}" class="flex items-center gap-3 p-3 hover:bg-green-700 rounded-lg text-sm"><i class="fa-regular fa-calendar-check w-5"></i> Appointments</a>
-                <a href="{% url 'follow_up_dashboard' %}" class="flex items-center gap-3 p-3 hover:bg-green-700 rounded-lg text-sm"><i class="fa-solid fa-bullhorn w-5"></i> Follow-Up SMS</a>
+                <a href="{% url 'reception_dashboard' %}" class="flex items-center gap-3 p-3 rounded-lg text-sm font-medium {% if request.resolver_match.url_name == 'reception_dashboard' %}bg-green-700 text-white{% else %}hover:bg-green-700{% endif %}">
+                    <i class="fa-solid fa-table-columns w-5"></i> Reception Dashboard
+                </a>
+                <a href="{% url 'patients_list' %}" class="flex items-center gap-3 p-3 rounded-lg text-sm {% if request.resolver_match.url_name == 'patients_list' %}bg-green-700 text-white font-semibold{% else %}hover:bg-green-700{% endif %}">
+                    <i class="fa-solid fa-users w-5"></i> Patients (Sajili)
+                </a>
+                <a href="{% url 'appointments_list' %}" class="flex items-center gap-3 p-3 rounded-lg text-sm {% if request.resolver_match.url_name == 'appointments_list' %}bg-green-700 text-white font-semibold{% else %}hover:bg-green-700{% endif %}">
+                    <i class="fa-regular fa-calendar-check w-5"></i> Appointments
+                </a>
+                <a href="{% url 'follow_up_dashboard' %}" class="flex items-center gap-3 p-3 rounded-lg text-sm {% if request.resolver_match.url_name == 'follow_up_dashboard' %}bg-green-700 text-white font-semibold{% else %}hover:bg-green-700{% endif %}">
+                    <i class="fa-solid fa-bullhorn w-5"></i> Follow-Up SMS
+                </a>
                 <hr class="border-green-700 my-2">
             {% endif %}
             
             <!-- DAKTARI INAONEKANA KWA WOTE (SUPERUSER NA DAKTARI) -->
-            <a href="{% url 'doctor_dashboard' %}" class="flex items-center gap-3 p-3 hover:bg-green-700 rounded-lg text-sm font-bold text-orange-200"><i class="fa-solid fa-user-doctor w-5"></i> Doctor's Desk</a>
+            <a href="{% url 'doctor_dashboard' %}" class="flex items-center gap-3 p-3 rounded-lg text-sm font-bold text-orange-200 {% if request.resolver_match.url_name == 'doctor_dashboard' %}bg-green-700 text-white{% else %}hover:bg-green-700{% endif %}">
+                <i class="fa-solid fa-user-doctor w-5"></i> Doctor's Desk
+            </a>
             
             {% if request.user.is_superuser %}
-                <!-- FAMASI INAONEKANA KWA SUPERUSER TU -->
-                <a href="{% url 'pharmacy_dashboard' %}" class="flex items-center gap-3 p-3 hover:bg-green-700 rounded-lg text-sm font-bold text-blue-200"><i class="fa-solid fa-pills w-5"></i> Pharmacy/Billing</a>
+                <!-- FAMASI NA RIPOTI ZA MAUZO KWA SUPERUSER TU -->
+                <a href="{% url 'pharmacy_dashboard' %}" class="flex items-center gap-3 p-3 rounded-lg text-sm font-bold text-blue-200 {% if request.resolver_match.url_name == 'pharmacy_dashboard' or request.resolver_match.url_name == 'pharmacy_stock' or request.resolver_match.url_name == 'pharmacy_history' %}bg-green-700 text-white{% else %}hover:bg-green-700{% endif %}">
+                    <i class="fa-solid fa-pills w-5"></i> Pharmacy/Billing
+                </a>
+                <a href="{% url 'sales_report' %}" class="flex items-center gap-3 p-3 rounded-lg text-sm font-bold text-emerald-200 {% if request.resolver_match.url_name == 'sales_report' %}bg-green-700 text-white{% else %}hover:bg-green-700{% endif %}">
+                    <i class="fa-solid fa-chart-line w-5"></i> Sales Dashboard (PV)
+                </a>
             {% endif %}
             
-            <a href="{% url 'logout' %}" class="flex items-center gap-3 p-3 text-red-300 hover:bg-red-800 rounded-lg text-sm mt-8"><i class="fa-solid fa-power-off w-5"></i> Logout</a>
+            <a href="{% url 'logout' %}" class="flex items-center gap-3 p-3 text-red-300 hover:bg-red-800 rounded-lg text-sm mt-8">
+                <i class="fa-solid fa-power-off w-5"></i> Logout
+            </a>
         </nav>
     </aside>
 

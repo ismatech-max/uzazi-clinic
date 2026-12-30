@@ -1,45 +1,304 @@
 {% extends 'clinic/base.html' %}
 {% block content %}
-<div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 max-w-2xl mx-auto">
-    <h2 class="text-xl font-bold mb-4 text-[#0d5c35]"><i class="fa-solid fa-bullhorn"></i> Tuma SMS za Matangazo / Follow-Up</h2>
-    
-    <form method="POST" action="{% url 'send_follow_up' %}">
-        {% csrf_token %}
-        <div class="mb-4">
-            <label class="block text-sm font-bold mb-2 text-gray-700">Chagua Walengwa:</label>
-            <select name="target" id="targetSelect" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:border-[#0d5c35]" onchange="togglePatientSelect()">
-                <option value="all">Wagonjwa Wote Waliopo Kwenye Mfumo</option>
-                <option value="individual">Mgonjwa Mmoja Mmoja</option>
-            </select>
-        </div>
-        
-        <div class="mb-4 hidden" id="singlePatientDiv">
-            <label class="block text-sm font-bold mb-2 text-gray-700">Tafuta Mgonjwa:</label>
-            <select name="patient_id" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:border-[#0d5c35]">
-                {% for p in patients %}
-                <option value="{{ p.id }}">{{ p.name }} ({{ p.phone }})</option>
-                {% endfor %}
-            </select>
+<div class="max-w-6xl mx-auto space-y-6">
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-gray-100 pb-4 mb-6">
+            <div>
+                <h2 class="text-xl font-bold text-[#0d5c35] flex items-center gap-2">
+                    <i class="fa-solid fa-bullhorn"></i> Tuma SMS za Matangazo / Follow-Up
+                </h2>
+                <p class="text-xs text-gray-500 mt-1">
+                    Chuja wagonjwa (mfano <strong>uzazi nov</strong>), wa-highlight wengi kwa pamoja, kisha tuma SMS waliochaguliwa pekee.
+                </p>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+                <span class="bg-emerald-50 text-[#0d5c35] border border-emerald-200 px-3 py-1.5 rounded-full font-bold">
+                    Jumla: {{ patients|length }}
+                </span>
+                <span id="selectedBadge" class="bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1.5 rounded-full font-bold">
+                    Walio-highlight: 0
+                </span>
+            </div>
         </div>
 
-        <div class="mb-6">
-            <label class="block text-sm font-bold mb-2 text-gray-700">Ujumbe Wako (Message):</label>
-            <textarea name="message" rows="4" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:border-[#0d5c35]" required placeholder="Andika ujumbe wa SMS hapa..."></textarea>
-            <p class="text-xs text-gray-400 mt-1">Ujumbe huu utatumwa kwa kutumia Jina 'UZAZI CARE'.</p>
-        </div>
-        
-        <button type="submit" class="w-full bg-[#0d5c35] text-white font-bold py-3 rounded-lg hover:bg-green-800 transition shadow-md">
-            <i class="fa-solid fa-paper-plane"></i> Tuma SMS Sasa
-        </button>
-    </form>
+        <form method="POST" action="{% url 'send_follow_up' %}" id="followUpForm" onsubmit="return validateFollowUpForm();">
+            {% csrf_token %}
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Kushoto: Utafutaji na Ku-highlight Watu Wengi -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="bg-gray-50/70 border border-gray-200 rounded-2xl p-4 space-y-3">
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <div class="relative flex-1">
+                                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-gray-400 text-xs"></i>
+                                <input
+                                    type="text"
+                                    id="patientSearch"
+                                    placeholder="Tafuta jina, lebo (mfano: uzazi nov), simu, au ID..."
+                                    class="w-full pl-9 pr-3 py-2 text-sm bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0d5c35]"
+                                >
+                            </div>
+                            <button
+                                type="button"
+                                onclick="clearSearch()"
+                                class="px-3 py-2 text-xs font-bold bg-white border border-gray-200 text-gray-700 rounded-xl hover:bg-gray-100"
+                            >
+                                Futa Crian
+                            </button>
+                        </div>
+
+                        <!-- Vifungo vya haraka vya kuchuja -->
+                        <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                            <span class="text-gray-500 font-semibold mr-1">Haraka:</span>
+                            <button type="button" onclick="applyQuickFilter('uzazi nov')" class="px-2.5 py-1 rounded-full bg-white border border-gray-200 hover:border-[#0d5c35] hover:text-[#0d5c35] font-semibold">
+                                uzazi nov
+                            </button>
+                            <button type="button" onclick="applyQuickFilter('uzazi')" class="px-2.5 py-1 rounded-full bg-white border border-gray-200 hover:border-[#0d5c35] hover:text-[#0d5c35] font-semibold">
+                                uzazi
+                            </button>
+                            <button type="button" onclick="applyQuickFilter('nguvu')" class="px-2.5 py-1 rounded-full bg-white border border-gray-200 hover:border-[#0d5c35] hover:text-[#0d5c35] font-semibold">
+                                nguvu
+                            </button>
+                            <button type="button" onclick="applyQuickFilter('fert')" class="px-2.5 py-1 rounded-full bg-white border border-gray-200 hover:border-[#0d5c35] hover:text-[#0d5c35] font-semibold">
+                                fert
+                            </button>
+                        </div>
+
+                        <!-- Vidhibiti vya Ku-highlight -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gray-200/80">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button
+                                    type="button"
+                                    onclick="selectFilteredPatients()"
+                                    class="bg-[#0d5c35] text-white px-3 py-1.5 rounded-xl text-xs font-bold hover:bg-green-800 transition flex items-center gap-1.5"
+                                >
+                                    <i class="fa-solid fa-check-double"></i> Highlight Waliochujwa (<span id="filteredCount">0</span>)
+                                </button>
+                                <button
+                                    type="button"
+                                    onclick="clearHighlightedPatients()"
+                                    class="bg-white border border-gray-200 text-gray-700 px-3 py-1.5 rounded-xl text-xs font-bold hover:bg-gray-100 transition"
+                                >
+                                    Ondoa Highlight
+                                </button>
+                            </div>
+                            <span id="visibleInfo" class="text-[11px] text-gray-500"></span>
+                        </div>
+                    </div>
+
+                    <!-- Orodha ya Wagonjwa yenye Highlight -->
+                    <div class="border border-gray-200 rounded-2xl overflow-hidden bg-white">
+                        <div class="max-h-[420px] overflow-y-auto divide-y divide-gray-100" id="patientsListContainer">
+                            {% for p in patients %}
+                            <label
+                                class="patient-row flex items-center justify-between gap-3 px-4 py-3 cursor-pointer transition hover:bg-gray-50"
+                                data-search="{{ p.patient_id_code|default:''|lower }} {{ p.name|lower }} {{ p.phone|lower }}"
+                            >
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <input
+                                        type="checkbox"
+                                        name="patient_ids"
+                                        value="{{ p.id }}"
+                                        class="patient-checkbox w-4 h-4 rounded border-gray-300 text-[#0d5c35] focus:ring-[#0d5c35]"
+                                        onchange="syncHighlightUI()"
+                                    >
+                                    <div class="min-w-0">
+                                        <div class="text-sm font-semibold text-gray-900 truncate">{{ p.name }}</div>
+                                        <div class="text-xs text-gray-500 flex items-center gap-2">
+                                            <span class="font-bold text-[#0d5c35]">{{ p.patient_id_code }}</span>
+                                            <span>{{ p.phone }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <span class="highlight-pill hidden text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 shrink-0">
+                                    Selected
+                                </span>
+                            </label>
+                            {% empty %}
+                            <div class="p-8 text-center text-sm text-gray-500">
+                                Hakuna wagonjwa kwenye mfumo.
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kulia: Walengwa na Ujumbe -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="bg-gray-50/70 border border-gray-200 rounded-2xl p-5 space-y-4">
+                        <div>
+                            <label class="block text-sm font-bold text-gray-800 mb-2">Chagua Walengwa:</label>
+                            <select
+                                name="target"
+                                id="targetSelect"
+                                onchange="toggleTargetMode()"
+                                class="w-full p-3 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0d5c35]"
+                            >
+                                <option value="selected" selected>Watu Walio-highlight / Waliochaguliwa Pekee</option>
+                                <option value="single">Mgonjwa Mmoja Mmoja</option>
+                                <option value="all">Wagonjwa Wote (Broadcast)</option>
+                            </select>
+                        </div>
+
+                        <div id="singlePatientBox" class="hidden">
+                            <label class="block text-sm font-bold text-gray-800 mb-2">Chagua Mgonjwa Mmoja:</label>
+                            <select
+                                name="patient_id"
+                                class="w-full p-3 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0d5c35]"
+                            >
+                                {% for p in patients %}
+                                <option value="{{ p.id }}">{{ p.name }} ({{ p.phone }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <label class="block text-sm font-bold text-gray-800">Ujumbe Wako (Message):</label>
+                                <span id="charCount" class="text-[11px] text-gray-500">0 herufi</span>
+                            </div>
+                            <textarea
+                                name="message"
+                                id="messageInput"
+                                rows="6"
+                                oninput="updateCharCount()"
+                                placeholder="Andika ujumbe wa SMS hapa..."
+                                class="w-full p-3.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0d5c35]"
+                                required
+                            ></textarea>
+                            <p class="text-[11px] text-gray-500 mt-1.5">
+                                Ujumbe huu utatumwa kwa kutumia Sender ID ya mfumo.
+                            </p>
+                        </div>
+
+                        <button
+                            type="submit"
+                            class="w-full bg-[#0d5c35] text-white font-bold py-3.5 rounded-xl hover:bg-green-800 transition flex items-center justify-center gap-2"
+                        >
+                            <i class="fa-solid fa-paper-plane"></i> Tuma SMS Sasa
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
 </div>
 
 <script>
-    function togglePatientSelect() {
-        var target = document.getElementById('targetSelect').value;
-        var singleDiv = document.getElementById('singlePatientDiv');
-        if (target === 'individual') { singleDiv.classList.remove('hidden'); } 
-        else { singleDiv.classList.add('hidden'); }
+const searchInput = document.getElementById('patientSearch');
+const rows = Array.from(document.querySelectorAll('.patient-row'));
+
+function getTokens() {
+    return (searchInput.value || '')
+        .toLowerCase()
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+}
+
+function filterPatients() {
+    const tokens = getTokens();
+    let visibleCount = 0;
+
+    rows.forEach((row) => {
+        const hay = row.dataset.search || '';
+        const matches = tokens.every((t) => hay.includes(t));
+        row.classList.toggle('hidden', !matches);
+        if (matches) visibleCount += 1;
+    });
+
+    document.getElementById('filteredCount').textContent = visibleCount;
+    document.getElementById('visibleInfo').textContent =
+        tokens.length ? `Yanaonyeshwa ${visibleCount} kati ya ${rows.length}` : `Jumla ${rows.length}`;
+}
+
+function applyQuickFilter(term) {
+    searchInput.value = term;
+    filterPatients();
+}
+
+function clearSearch() {
+    searchInput.value = '';
+    filterPatients();
+}
+
+function selectFilteredPatients() {
+    const targetSelect = document.getElementById('targetSelect');
+    targetSelect.value = 'selected';
+    toggleTargetMode();
+
+    rows.forEach((row) => {
+        if (!row.classList.contains('hidden')) {
+            const cb = row.querySelector('.patient-checkbox');
+            if (cb) cb.checked = true;
+        }
+    });
+    syncHighlightUI();
+}
+
+function clearHighlightedPatients() {
+    rows.forEach((row) => {
+        const cb = row.querySelector('.patient-checkbox');
+        if (cb) cb.checked = false;
+    });
+    syncHighlightUI();
+}
+
+function syncHighlightUI() {
+    let checkedCount = 0;
+    rows.forEach((row) => {
+        const cb = row.querySelector('.patient-checkbox');
+        const pill = row.querySelector('.highlight-pill');
+        const isChecked = !!(cb && cb.checked);
+        if (isChecked) checkedCount += 1;
+
+        row.classList.toggle('bg-amber-50/90', isChecked);
+        row.classList.toggle('border-l-4', isChecked);
+        row.classList.toggle('border-amber-400', isChecked);
+        if (pill) pill.classList.toggle('hidden', !isChecked);
+    });
+    document.getElementById('selectedBadge').textContent = `Walio-highlight: ${checkedCount}`;
+}
+
+function toggleTargetMode() {
+    const target = document.getElementById('targetSelect').value;
+    document.getElementById('singlePatientBox').classList.toggle('hidden', target !== 'single');
+}
+
+function updateCharCount() {
+    const len = (document.getElementById('messageInput').value || '').length;
+    document.getElementById('charCount').textContent = `${len} herufi`;
+}
+
+function validateFollowUpForm() {
+    const target = document.getElementById('targetSelect').value;
+    const msg = (document.getElementById('messageInput').value || '').trim();
+
+    if (!msg) {
+        alert('Tafadhali andika ujumbe wa SMS.');
+        return false;
     }
+
+    if (target === 'selected') {
+        const count = document.querySelectorAll('.patient-checkbox:checked').length;
+        if (count === 0) {
+            alert('Tafadhali highlight / chagua angalau mgonjwa mmoja kwanza.');
+            return false;
+        }
+        return confirm(`Je, una uhakika unataka kutuma SMS hii kwa watu ${count} walio-highlight?`);
+    }
+
+    if (target === 'all') {
+        return confirm('Onyo: Unakaribia kutuma SMS kwa WAGONJWA WOTE. Una uhakika?');
+    }
+
+    return true;
+}
+
+searchInput.addEventListener('input', filterPatients);
+toggleTargetMode();
+filterPatients();
+syncHighlightUI();
+updateCharCount();
 </script>
 {% endblock %}

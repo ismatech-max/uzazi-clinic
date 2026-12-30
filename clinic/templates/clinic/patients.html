@@ -1,47 +1,87 @@
 {% extends 'clinic/base.html' %}
 {% block content %}
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 h-fit">
-        <h3 class="text-lg font-bold text-[#0d5c35] mb-4"><i class="fa-solid fa-user-plus"></i> Sajili Mgonjwa Mpya</h3>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+    <!-- Kushoto: Sajili Mgonjwa Mpya -->
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+        <h3 class="text-lg font-bold text-[#0d5c35] mb-5 flex items-center gap-2">
+            <i class="fa-solid fa-user-plus"></i> Sajili Mgonjwa Mpya
+        </h3>
         <form method="POST" action="{% url 'register_patient' %}">
             {% csrf_token %}
             <div class="mb-4">
-                <label class="block text-sm font-bold mb-2 text-gray-700">Jina Kamili:</label>
-                <input type="text" name="name" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg" required>
+                <label class="block text-sm font-bold mb-2 text-gray-800">Jina Kamili:</label>
+                <input type="text" name="name" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0d5c35]" required>
             </div>
             <div class="mb-6">
-                <label class="block text-sm font-bold mb-2 text-gray-700">Namba ya Simu:</label>
-                <input type="text" name="phone" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg" required>
+                <label class="block text-sm font-bold mb-2 text-gray-800">Namba ya Simu:</label>
+                <input type="text" name="phone" placeholder="07... / 06... / 255..." class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0d5c35]" required>
             </div>
-            <button type="submit" class="w-full bg-[#0d5c35] text-white font-bold py-3 rounded-lg hover:bg-green-800">Sajili (Tuma SMS)</button>
+            <button type="submit" class="w-full bg-[#0d5c35] text-white font-bold py-3.5 rounded-xl hover:bg-green-800 transition">
+                Sajili (Tuma SMS)
+            </button>
         </form>
     </div>
 
-    <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-        <div class="p-4 border-b border-gray-100 bg-gray-50"><h3 class="font-bold text-gray-800">Orodha ya Wagonjwa</h3></div>
+    <!-- Kulia: Orodha ya Wagonjwa -->
+    <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="p-5 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <h3 class="text-lg font-bold text-gray-900">Orodha ya Wagonjwa</h3>
+                <span class="text-xs font-semibold bg-gray-100 text-gray-600 px-2.5 py-1 rounded-full">{{ patients|length }}</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <form method="GET" action="{% url 'patients_list' %}" class="flex items-center gap-1.5">
+                    <input type="text" name="q" value="{{ query|default:'' }}" placeholder="Tafuta jina / simu..." class="px-3 py-2 text-xs bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0d5c35]">
+                    <button type="submit" class="bg-gray-100 text-gray-800 px-3 py-2 rounded-xl text-xs font-bold hover:bg-gray-200 transition">
+                        Tafuta
+                    </button>
+                </form>
+
+                <button type="button" onclick="openCsvModal()" class="bg-blue-50 text-blue-700 border border-blue-200 px-3.5 py-2 rounded-xl text-xs font-bold hover:bg-blue-100 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-file-csv"></i> Upload CSV
+                </button>
+            </div>
+        </div>
+
         <div class="overflow-x-auto">
             <table class="w-full text-left">
-                <thead class="text-xs text-gray-500 uppercase bg-white">
-                    <tr><th class="p-4 border-b">ID</th><th class="p-4 border-b">Jina</th><th class="p-4 border-b">Simu</th><th class="p-4 border-b text-center">Hatua & Vifungo</th></tr>
+                <thead class="text-[11px] text-gray-500 uppercase tracking-wider border-b border-gray-100">
+                    <tr>
+                        <th class="py-3.5 px-4">ID</th>
+                        <th class="py-3.5 px-4">Jina</th>
+                        <th class="py-3.5 px-4">Simu</th>
+                        <th class="py-3.5 px-4 text-center">Hatua &amp; Vifungo</th>
+                    </tr>
                 </thead>
                 <tbody class="text-sm divide-y divide-gray-100">
                     {% for p in patients %}
-                    <tr class="hover:bg-gray-50 transition">
-                        <td class="p-4 font-bold text-[#0d5c35]">{{ p.patient_id_code }}</td>
-                        <td class="p-4 font-medium text-gray-800">{{ p.name }}</td>
-                        <td class="p-4 text-gray-600">{{ p.phone }}</td>
-                        <td class="p-4 text-center">
-                            <div class="flex flex-wrap justify-center gap-2">
-                                <a href="{% url 'checkin_patient' p.id %}" class="bg-orange-100 text-orange-700 px-3 py-1 rounded-full font-bold hover:bg-orange-200 text-[11px]"><i class="fa-solid fa-stethoscope"></i> Kwa Daktari</a>
-                                
-                                <a href="{% url 'follow_up_dashboard' %}" class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full font-bold hover:bg-blue-200 text-[11px]"><i class="fa-solid fa-bullhorn"></i> Follow Up</a>
-                                
+                    <tr class="hover:bg-gray-50/80 transition">
+                        <td class="py-4 px-4 font-bold text-[#0d5c35] whitespace-nowrap">{{ p.patient_id_code }}</td>
+                        <td class="py-4 px-4 font-medium text-gray-900">{{ p.name }}</td>
+                        <td class="py-4 px-4 text-gray-600 whitespace-nowrap">{{ p.phone }}</td>
+                        <td class="py-4 px-4">
+                            <div class="flex flex-col items-center gap-2">
+                                <div class="flex flex-wrap justify-center gap-2">
+                                    <a href="{% url 'checkin_patient' p.id %}" class="bg-orange-50 text-orange-700 px-3.5 py-1.5 rounded-full font-bold hover:bg-orange-100 text-xs inline-flex items-center gap-1.5">
+                                        <i class="fa-solid fa-stethoscope"></i> Kwa Daktari
+                                    </a>
+                                    <a href="{% url 'follow_up_dashboard' %}" class="bg-blue-50 text-blue-700 px-3.5 py-1.5 rounded-full font-bold hover:bg-blue-100 text-xs inline-flex items-center gap-1.5">
+                                        <i class="fa-solid fa-bullhorn"></i> Follow Up
+                                    </a>
+                                </div>
                                 <form method="POST" action="{% url 'delete_patient' p.id %}" onsubmit="return confirm('Onyo: Je, una uhakika unataka kumfuta {{ p.name }} na rekodi zake zote?');" class="inline">
                                     {% csrf_token %}
-                                    <button type="submit" class="bg-red-100 text-red-700 px-3 py-1 rounded-full font-bold hover:bg-red-200 text-[11px]"><i class="fa-solid fa-trash"></i> Futa</button>
+                                    <button type="submit" class="bg-red-50 text-red-600 px-4 py-1.5 rounded-full font-bold hover:bg-red-100 text-xs inline-flex items-center gap-1.5">
+                                        <i class="fa-solid fa-trash"></i> Futa
+                                    </button>
                                 </form>
                             </div>
                         </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="py-8 px-4 text-center text-gray-500">Hakuna wagonjwa waliopatikana.</td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -49,4 +89,50 @@
         </div>
     </div>
 </div>
+
+<!-- Modal ya Upload CSV -->
+<div id="csvModal" class="fixed inset-0 bg-black/40 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-gray-100 w-full max-w-md p-6">
+        <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base font-bold text-[#0d5c35] flex items-center gap-2">
+                <i class="fa-solid fa-file-csv"></i> Upload Contacts (CSV)
+            </h3>
+            <button type="button" onclick="closeCsvModal()" class="text-gray-400 hover:text-gray-700 text-lg">&times;</button>
+        </div>
+        <p class="text-xs text-gray-500 mb-4">
+            Chagua faili la <strong>.csv</strong> kutoka Google Contacts au email. Namba zinazojirudia zitarukwa kiotomatiki.
+        </p>
+        <form method="POST" action="{% url 'upload_patients_csv' %}" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="mb-4">
+                <input type="file" name="csv_file" accept=".csv,text/csv" class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs" required>
+            </div>
+            <label class="flex items-center gap-2 text-xs text-gray-700 mb-5 cursor-pointer">
+                <input type="checkbox" name="send_welcome_sms" class="rounded border-gray-300">
+                <span>Tuma SMS ya ukaribisho kwa wateja wapya tu</span>
+            </label>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeCsvModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-gray-100 text-gray-700 hover:bg-gray-200">
+                    Ghairi
+                </button>
+                <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#0d5c35] text-white hover:bg-green-800">
+                    Pakia &amp; Fungua
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openCsvModal() {
+    const el = document.getElementById('csvModal');
+    el.classList.remove('hidden');
+    el.classList.add('flex');
+}
+function closeCsvModal() {
+    const el = document.getElementById('csvModal');
+    el.classList.add('hidden');
+    el.classList.remove('flex');
+}
+</script>
 {% endblock %}

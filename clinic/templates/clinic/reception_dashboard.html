@@ -1,113 +1,160 @@
 {% extends 'clinic/base.html' %}
 {% block content %}
+<div class="max-w-7xl mx-auto space-y-6">
 
-<!-- WELCOME CARD -->
-<div class="bg-[#1e293b] rounded-2xl p-6 text-white shadow-md mb-6">
-    <p class="text-xs text-gray-400 font-semibold tracking-widest uppercase mb-1">Receptionist</p>
-    <h2 class="text-2xl font-bold mb-2">Hello {{ request.user.username|title|default:"Reception One" }}</h2>
-    <p class="text-sm text-gray-300 mb-6">Here's what's happening at Uzazi Clinic Care.</p>
-    
-    <div class="flex flex-wrap gap-3">
-        <a href="{% url 'patients_list' %}" class="bg-[#2d3748] hover:bg-gray-600 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition cursor-pointer">
-            <i class="fa-solid fa-user-plus"></i> Add Patient
+    <!-- Dark Hero Banner -->
+    <div class="rounded-3xl bg-[#0f1c2e] text-white p-7 shadow-lg border border-slate-800 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+        <div class="space-y-2">
+            <div class="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-400">
+                RECEPTIONIST · AFYA YA KIZAZI
+            </div>
+            <h2 class="text-3xl font-extrabold tracking-tight">
+                Hello {{ request.user.username|capfirst }}
+            </h2>
+            <p class="text-sm text-slate-300">
+                Here's what's happening at Uzazi Care Center today.
+            </p>
+            <div class="flex flex-wrap gap-3 pt-2">
+                <a href="{% url 'patients_list' %}" class="inline-flex items-center gap-2 bg-white text-slate-900 font-bold text-sm px-4 py-2.5 rounded-xl hover:bg-slate-100 transition">
+                    <i class="fa-solid fa-user-plus"></i> Add Patient
+                </a>
+                <a href="{% url 'appointments_list' %}?filter=today&new=1" class="inline-flex items-center gap-2 bg-slate-800 text-white border border-slate-700 font-bold text-sm px-4 py-2.5 rounded-xl hover:bg-slate-700 transition">
+                    <i class="fa-solid fa-plus"></i> New Appointment
+                </a>
+            </div>
+        </div>
+
+        <div class="bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-xs text-slate-200 space-y-1">
+            <div class="font-bold text-emerald-300 uppercase tracking-wider">Live Clinic Status</div>
+            <div>Today's Revenue: <strong>TSh {{ today_revenue|floatformat:0 }}</strong></div>
+            <div>Today's Bookings: <strong>{{ today_appointments|length }}</strong></div>
+        </div>
+    </div>
+
+    <!-- 4 KPI Cards (Real DB Aggregates) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-start justify-between">
+            <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Patients</div>
+                <div class="text-3xl font-extrabold text-slate-900 mt-2">{{ total_patients }}</div>
+                <div class="text-xs font-semibold text-emerald-600 mt-2 flex items-center gap-1">
+                    <i class="fa-solid fa-arrow-trend-up"></i> Registered in system
+                </div>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center">
+                <i class="fa-solid fa-users"></i>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-start justify-between">
+            <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Today's Visits</div>
+                <div class="text-3xl font-extrabold text-slate-900 mt-2">{{ todays_visits }}</div>
+                <div class="text-xs text-slate-500 mt-2">Live queue additions</div>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                <i class="fa-regular fa-calendar"></i>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-start justify-between">
+            <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Weekly Revenue</div>
+                <div class="text-3xl font-extrabold text-slate-900 mt-2">TSh {{ weekly_revenue|floatformat:0 }}</div>
+                <div class="text-xs text-slate-500 mt-2">Today: TSh {{ today_revenue|floatformat:0 }}</div>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <i class="fa-solid fa-money-bill-wave"></i>
+            </div>
+        </div>
+
+        <a href="{% url 'pharmacy_dashboard' %}" class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-start justify-between hover:border-blue-400 transition">
+            <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Pending Payments</div>
+                <div class="text-3xl font-extrabold text-slate-900 mt-2">{{ pending_payments }}</div>
+                <div class="text-xs text-blue-600 font-semibold mt-2">Pharmacy desk →</div>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                <i class="fa-solid fa-file-invoice-dollar"></i>
+            </div>
         </a>
-        <a href="{% url 'appointments_list' %}" class="bg-white hover:bg-gray-100 text-gray-800 px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition shadow cursor-pointer">
-            <i class="fa-solid fa-plus"></i> New Appointment
-        </a>
+    </div>
+
+    <!-- Patients Waiting for Doctor -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="text-base font-bold text-slate-900">Patients Waiting for Doctor</h3>
+            <span class="text-xs font-bold bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full">Live Queue</span>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 text-[11px] font-bold uppercase text-slate-500">
+                    <tr>
+                        <th class="py-3 px-6">Visit #</th>
+                        <th class="py-3 px-6">Patient Name</th>
+                        <th class="py-3 px-6">Status</th>
+                        <th class="py-3 px-6">Time Arrived</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for v in waiting_patients %}
+                    <tr class="hover:bg-slate-50/70">
+                        <td class="py-3.5 px-6 font-mono text-xs font-bold text-slate-700">{{ v.visit_number }}</td>
+                        <td class="py-3.5 px-6 font-semibold text-slate-900">{{ v.patient.name }}</td>
+                        <td class="py-3.5 px-6">
+                            <span class="px-2.5 py-1 text-xs font-bold rounded-full bg-amber-50 text-amber-700">{{ v.status }}</span>
+                        </td>
+                        <td class="py-3.5 px-6 text-slate-500 text-xs">{{ v.created_at|date:"H:i" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="py-12 text-center text-slate-400">
+                            <i class="fa-solid fa-bed text-3xl mb-2 block text-slate-300"></i>
+                            Hakuna wagonjwa wanaosubiri Daktari kwa sasa.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Appointments Overview -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 space-y-4">
+        <div class="flex items-center justify-between">
+            <div>
+                <h3 class="text-base font-bold text-slate-900">Appointments Overview</h3>
+                <p class="text-xs text-slate-500">Manage scheduled visits for today</p>
+            </div>
+            <a href="{% url 'appointments_list' %}" class="text-xs font-bold px-4 py-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50">
+                View All &amp; Book
+            </a>
+        </div>
+
+        {% if today_appointments %}
+        <div class="divide-y divide-slate-100 border border-slate-100 rounded-2xl overflow-hidden">
+            {% for app in today_appointments %}
+            <div class="px-5 py-3.5 flex items-center justify-between bg-white hover:bg-slate-50">
+                <div class="flex items-center gap-3">
+                    <span class="text-xs font-bold font-mono bg-slate-100 px-2.5 py-1 rounded-lg text-slate-700">
+                        {{ app.appointment_time|time:"H:i"|default:"--" }}
+                    </span>
+                    <div>
+                        <div class="text-sm font-bold text-slate-900">{{ app.patient.name }}</div>
+                        <div class="text-xs text-slate-500">{{ app.patient.phone }}</div>
+                    </div>
+                </div>
+                <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">{{ app.status }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="rounded-2xl border border-dashed border-slate-200 py-10 text-center text-slate-400">
+            <i class="fa-regular fa-calendar-check text-3xl mb-2 block text-emerald-700"></i>
+            Hakuna miadi ya leo. Bonyeza <strong class="text-slate-600">"View All &amp; Book"</strong> kupanga miadi.
+        </div>
+        {% endif %}
     </div>
 </div>
-
-<!-- METRICS CARDS -->
-<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-    <!-- Card 1 -->
-    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-        <div class="flex justify-between items-start mb-2">
-            <p class="text-xs text-gray-500 font-semibold">TOTAL PATIENTS</p>
-            <i class="fa-solid fa-users text-gray-300"></i>
-        </div>
-        <h3 class="text-2xl font-bold text-gray-800">{{ total_patients }}</h3>
-        <p class="text-xs text-green-600 mt-1"><i class="fa-solid fa-arrow-trend-up"></i> Registered in system</p>
-    </div>
-    <!-- Card 2 -->
-    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-        <div class="flex justify-between items-start mb-2">
-            <p class="text-xs text-gray-500 font-semibold">TODAY'S VISITS</p>
-            <i class="fa-regular fa-calendar text-gray-300"></i>
-        </div>
-        <h3 class="text-2xl font-bold text-gray-800">{{ todays_visits }}</h3>
-        <p class="text-xs text-gray-400 mt-1">Live queue additions</p>
-    </div>
-    <!-- Card 3 (Placeholder for Future Billing) -->
-    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-        <div class="flex justify-between items-start mb-2">
-            <p class="text-xs text-gray-500 font-semibold">WEEKLY REVENUE</p>
-            <i class="fa-solid fa-money-bill-wave text-gray-300"></i>
-        </div>
-        <h3 class="text-xl font-bold text-gray-800">TSh 0</h3>
-        <p class="text-xs text-gray-400 mt-1">Today: TSh 0</p>
-    </div>
-    <!-- Card 4 (Placeholder for Future Pharmacy) -->
-    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-        <div class="flex justify-between items-start mb-2">
-            <p class="text-xs text-gray-500 font-semibold">PENDING PAYMENTS</p>
-            <i class="fa-solid fa-file-invoice text-gray-300"></i>
-        </div>
-        <h3 class="text-2xl font-bold text-gray-800">0</h3>
-        <p class="text-xs text-gray-400 mt-1">Pharmacy desk</p>
-    </div>
-</div>
-
-<!-- WAITING QUEUE TABLE -->
-<div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden mt-6 mb-6">
-    <div class="p-4 border-b border-gray-100 flex justify-between items-center">
-        <h3 class="font-semibold text-gray-800">Patients Waiting for Doctor</h3>
-        <span class="text-xs text-green-700 bg-green-50 px-2 py-1 rounded-full font-bold">Live Queue</span>
-    </div>
-    <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
-            <thead>
-                <tr class="bg-gray-50 text-xs text-gray-500 uppercase tracking-wider">
-                    <th class="p-4 font-medium">Visit #</th>
-                    <th class="p-4 font-medium">Patient Name</th>
-                    <th class="p-4 font-medium">Status</th>
-                    <th class="p-4 font-medium">Time Arrived</th>
-                </tr>
-            </thead>
-            <tbody class="text-sm divide-y divide-gray-100">
-                {% for visit in waiting_patients %}
-                <tr class="hover:bg-gray-50 transition">
-                    <td class="p-4 text-gray-500">{{ visit.visit_number }}</td>
-                    <td class="p-4 font-medium text-gray-800">{{ visit.patient.name }} <br><span class="text-xs text-gray-400">{{ visit.patient.phone }}</span></td>
-                    <td class="p-4"><span class="flex items-center gap-1 text-orange-500 text-xs font-medium"><i class="fa-solid fa-circle text-[8px]"></i> {{ visit.status }}</span></td>
-                    <td class="p-4 text-gray-500 text-xs">{{ visit.created_at|date:"h:i A" }}</td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="4" class="p-8 text-center text-gray-400">
-                        <i class="fa-solid fa-bed text-2xl mb-2"></i>
-                        <p>Hakuna wagonjwa wanaosubiri Daktari kwa sasa.</p>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</div>
-
-<!-- TODAY'S APPOINTMENTS PREVIEW -->
-<div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 mt-6">
-    <div class="flex justify-between items-center mb-4">
-        <div>
-            <h3 class="font-semibold text-gray-800">Appointments Overview</h3>
-            <p class="text-xs text-gray-400">Manage scheduled visits</p>
-        </div>
-        <a href="{% url 'appointments_list' %}" class="text-xs text-gray-500 hover:text-[#0d5c35] font-semibold border px-3 py-1 rounded">View All & Book</a>
-    </div>
-    
-    <div class="text-center py-6 text-gray-400 bg-gray-50 rounded-lg border border-dashed border-gray-200">
-        <i class="fa-regular fa-calendar-check text-3xl mb-2 text-[#0d5c35]"></i>
-        <p class="text-sm">Click "View All & Book" to manage patient appointments.</p>
-    </div>
-</div>
-
 {% endblock %}
